@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Aplicação para padronização e validação de dados financeiros."> 
+
+    <title>DataBridge</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    
+</head>
+<body>
+    <h1>DataBridge</h1>
+
+    <form>
+        <label for="clients">Cliente</label>
+        <select name="client" id="client">
+            <option value="cliente-bwm">Cliente BWD</option>
+            <option value="cliente-gbn">Cliente GBN</option>
+            <option value="cliente-slj">Cliente SLJ</option>
+            <option value="cliente-awn">Cliente AWN</option>
+        </select>
+
+        <label for="json-input">JSON</label>
+        <textarea name="json-input" id="json-input"></textarea>
+
+        <button type="submit">Processar dados</button>
+    </form>  
+
+    <script src="js/script.js"></script>
+</body>
+</html>
