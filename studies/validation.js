@@ -1,4 +1,4 @@
-const validPayments = payments.filter((payment) => payment.supplier != "").filter((payment) => payment.amount > 0);
+/*const validPayments = payments.filter((payment) => payment.supplier != "").filter((payment) => payment.amount > 0);
 console.log(validPayments)
 
 const invalidPayments = payments.filter((payment) =>{
@@ -24,7 +24,7 @@ function validatePayment(payment) {
 }
 
 console.log(validatePayment(payment))
-
+*/
 const payments = [
   { supplier: "Empresa A", amount: 6500 },
   { supplier: "Empresa B", amount: 0 },
@@ -52,7 +52,7 @@ function validatePayment(payments) {
     return { invalid, valid}
 }
 
-console.log(validatePayment(payments))
+//console.log(validatePayment(payments))
 
 
 function validatePayment(payment) {
@@ -62,7 +62,9 @@ function validatePayment(payment) {
         errors.push("Fornecedor não informado");
     }
 
-    if (payment.amount <= 0) {
+    if (!Number.isFinite(payment.amount)) {
+        errors.push("O valor informado não é numérico")
+    }else if (payment.amount <= 0) {
         errors.push("O valor deve ser maior que zero");
     }
 
@@ -101,3 +103,41 @@ function validatePayments(payments) {
         invalid }
 }
 console.log(validatePayments(payments))
+
+/*
+const receivedPayments = [
+    { fornecedor: "Empresa A", valor: "6500.00", situacao: "pendente" },
+    { fornecedor: "Empresa B", valor: "18000.00", situacao: "pendente" },
+    { fornecedor: "Empresa C", valor: "25000.00", situacao: "pago" }    
+];
+
+const standardizedPayments = receivedPayments.map((payment) => {
+
+    let situacao = payment.situacao === "pendente" ? "pending" : payment.situacao === "pago" ? "paid" : "unknown"
+
+    return { 
+        supplier: payment.fornecedor, amount: Number(payment.valor), status:  situacao
+    }
+    
+})
+
+console.log(standardizedPayments)
+
+const payment = { fornecedor: "Empresa BNM", valor: "40000", situacao: "pendente"}
+
+function normalizePayment(payment) {
+
+    const situacao = payment.situacao === "pendente" ? "pending" : payment.situacao === "pago" ? "paid" : "unknown"
+
+    return {
+        supplier: payment.fornecedor, 
+        amount: Number(payment.valor),
+        status: situacao
+    }
+
+}
+console.log(normalizePayment(payment))
+
+const standardizedPayments = receivedPayments.map((payment) => normalizePayment(payment))
+
+console.log(standardizedPayments)*/

@@ -72,3 +72,22 @@ const standardizedPayments = receivedPayments.map((payment) => {
 })
 
 console.log(standardizedPayments)
+
+/*
+const receivedPayment = {
+    fornecedor: "Empresa A",
+    valor: "6500.00",
+    situacao: "pendente"
+};
+console.log(typeof receivedPayment)*
+
+
+console.log(receivedPayment)
+
+
+const standardizedPayment = {
+    supplier: receivedPayment.fornecedor,
+    amount: Number(receivedPayment.valor),
+    status: "pending"
+}
+console.log(standardizedPayment)*/
