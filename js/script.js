@@ -123,7 +123,9 @@ form.addEventListener('submit', (event) => {
 
 
     } catch (error) {
-        console.error(error)
+        summary.innerHTML = "Não foi possível processar os dados"
+        approvedResults.innerHTML = ""
+        rejectedResults.innerHTML = ""
     }
 });
 
@@ -132,19 +134,27 @@ function normalizeCompanyBWD(payment) {
         supplier: payment.fornecedor,
         amount: Number(payment.valor),
         status: payment.situacao === "pendente" ? "pending" : payment.situacao === "pago" ? "paid" : "unknown",
-        source: "cliente-bwd",
+        source: "client-bwd",
     };
 }
 
 function normalizeCompanyGBN(payment) {
+    let status = payment.payment_status
 
-    const status = payment.payment_status.toLowerCase()
+    if (typeof status === "string") {
+        status = status.toLowerCase()
+    }
+    else {
+        status = "unknown"
+    }
+
+    
 
     return {
         supplier: payment.company_name,
         amount: Number(payment.payment_value),
         status: status === "pending" ? "pending" : status === "paid" ? "paid" : "unknown",
-        source: "cliente-gbn",
+        source: "client-gbn",
     };
 }
 
@@ -153,19 +163,41 @@ function normalizeCompanySLJ(payment) {
         supplier: payment.vendor,
         amount: Number(payment.amount_paid),
         status: payment.status_code === 1 ? "pending" : payment.status_code === 2 ? "paid" : "unknown",
-        source: "cliente-slj",
+        source: "client-slj",
     };
 }
 
 function normalizeCompanyAWN(payment) {
 
-    const status = payment.transaction.state.toLowerCase()
+    let transaction = payment.transaction
+    let status = ""
+    let amount = NaN
+
+    if (typeof transaction === "object" && transaction !== null) {
+        
+        const number = (Number(transaction.total))
+
+        if (Number.isFinite(number)) {
+            amount = number
+        }
+
+        if (typeof transaction.state === "string") {
+            status = transaction.state.toLowerCase()
+        }
+        else {
+            status = "unknown"
+        }
+    }
+    else {
+        status = "unknown"
+    }
+
 
     return {
         supplier: payment.vendor_name,
-        amount: Number(payment.transaction.total),
+        amount: amount,
         status: status === "open" ? "pending" : status === "settled" ? "paid" : "unknown",
-        source: "cliente-awn",
+        source: "client-awn",
     }
 }
 
@@ -265,4 +297,30 @@ const messages = {
 
 
 */
+const paymentBWD = {
+    fornecedor: "Empresa Alfa",
+    valor: "1500.50",
+    situacao: "pendente"
+}
+const paymentGBN = {
+    company_name: "Empresa Beta",
+    payment_value: 2300,
+    payment_status: "PAID"
+}
+const paymentSLJ = {
+    vendor: "Empresa Gama",
+    amount_paid: "800",
+    status_code: 1
+}
+const paymentAWN = {
+    vendor_name: "Empresa Delta",
+    transaction: {
+        total: "3200",
+        state: "settled"
+    }
+}
 
+console.log(normalizeCompanyBWD(paymentBWD));
+console.log(normalizeCompanyGBN(paymentGBN));
+console.log(normalizeCompanySLJ(paymentSLJ));
+console.log(normalizeCompanyAWN(paymentAWN));
