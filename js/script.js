@@ -5,9 +5,23 @@ const json = document.getElementById("json-input")
 const summary = document.getElementById("summary")
 const approvedResults = document.getElementById("approved-results")
 const rejectedResults = document.getElementById("rejected-results")
+const exportButton = document.getElementById("export-button");
+const mainContainer = document.getElementById("main-container");
+const resultsPanel = document.getElementById("results-panel");
+
+
 
 form.addEventListener('submit', (event) => {
     event.preventDefault();
+
+    mainContainer.classList.add("has-results");
+    resultsPanel.hidden = false;
+
+    approvedPayments = [];
+    exportButton.disabled = true;
+
+    approvedResults.innerHTML = "";
+    rejectedResults.innerHTML = "";
 
     const company = client.value
     const value = json.value
@@ -17,9 +31,30 @@ form.addEventListener('submit', (event) => {
         const invalidStructure = []
         let result = []
 
+        if (value.trim() === "") {
+            summary.textContent = "Insira os dados JSON para continuar.";
+            approvedResults.innerHTML = "";
+            rejectedResults.innerHTML = "";
+            return;
+        }
+
         const data = JSON.parse(value)
 
+        if (typeof data === "object" && data !== null && !Array.isArray(data) && Object.keys(data).length === 0) {
+            summary.textContent = "Objeto vazio. Preencha o JSON corretamente."
+            approvedResults.innerHTML = "";
+            rejectedResults.innerHTML = "";
+            return;
+        }
+
         const payments = Array.isArray(data) ? data : [data]
+
+        if (payments.length === 0) {
+            summary.textContent = "Lista vazia. Preencha o JSON corretamente."
+            approvedResults.innerHTML = "";
+            rejectedResults.innerHTML = "";
+            return;
+        }
 
 
         for (let i = 0; i < payments.length; i++) {
@@ -39,7 +74,11 @@ form.addEventListener('submit', (event) => {
         const normalize = normalizers[company]
 
         if (typeof normalize !== "function") {
-            console.log(messages.unknownClient)
+            summary.textContent = messages.unknownClient
+            approvedResults.innerHTML = ""
+            rejectedResults.innerHTML = ""
+            return;
+
         }
         else {
             result = validStructure.map(payment => normalize(payment))
@@ -50,83 +89,127 @@ form.addEventListener('submit', (event) => {
             const finalResult = {
                 approved: processedPayments.approvedPayments,
                 rejected: allRejectedPayments,
+
             }
-            const approvedHTML = finalResult.approved.map(payment => {
-                return `
-                    <tr>
-                        <td>${payment.supplier}</td>
-                        <td>${payment.amount}</td>
-                        <td>${translateStatus(payment.status)}</td>
-                    </tr>
-                `
-            }).join("")
+            approvedPayments = finalResult.approved;
 
-            const rejectedHTML = finalResult.rejected.map(rejected => {
-                if (rejected.stage === "structural") {
-                    return `
-                    <tr>
-                        <td>Não informado</td>
-                        <td>Não informado</td>
-                        <td>Não informado</td>
-                        <td>Objeto inválido: estrutura do registro inválida</td>                        
-                    </tr>
-                `
-                }
-                else {
-                    return `
-                    <tr>
-                    
-                        <td>Fornecedor: ${rejected.payment.supplier || "Não informado"}</td>
-                        <td>Valor: ${rejected.payment.amount}</td>
-                        <td>Situação: ${translateStatus(rejected.payment.status)}</td>
-                        <td>Erros: ${rejected.errors.join(", ")}</td>
-                    </tr>
-                    `
-                }
-            }).join("")
+            exportButton.disabled = approvedPayments.length === 0
 
-            summary.innerHTML = `<h3>Processamento concluído</h3>
-            <span>Total de pagamentos encaminhados pela empresa "${company}": <strong>${payments.length}</strong></span> `;
+            summary.textContent = `Processamento concluído. Total de pagamentos recebidos da empresa ${company}: ${payments.length}.`
+
             approvedResults.innerHTML = `
-                <span>Quantidade de pagamentos aprovados: <strong>${finalResult.approved.length}</strong></span>
-                  <table>
-                        <thead>
-                            <tr>
-                                <th>Fornecedor</th>
-                                <th>Valor</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${approvedHTML}
-                        </tbody>
-                    </table>
+                <h3>Pagamentos aprovados: ${finalResult.approved.length}</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fornecedor</th>
+                            <th>Valor</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="approved-table-body"></tbody>
+                </table>
+            `;
 
-            `
+            const approvedTableBody = document.getElementById("approved-table-body");
+
+            finalResult.approved.forEach(payment => {
+                const row = document.createElement("tr");
+
+                const supplierCell = document.createElement("td");
+                supplierCell.textContent = payment.supplier;
+
+                const amountCell = document.createElement("td");
+                amountCell.textContent = payment.amount;
+
+                const statusCell = document.createElement("td");
+                statusCell.textContent = translateStatus(payment.status);
+
+                row.append(supplierCell, amountCell, statusCell);
+                approvedTableBody.appendChild(row);
+            });
+
             rejectedResults.innerHTML = `
-                <span>Quantidade de pagamentos rejeitados: <strong>${allRejectedPayments.length}</strong></span>
-                    <table>    
-                        <thead>
-                            <tr>
-                                <th>Fornecedor</th>
-                                <th>Valor</th>
-                                <th>Status</th>
-                                <th>Motivo da rejeição</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${rejectedHTML}
-                        </tbody>
-                    </table>`
+                <h3>Pagamentos rejeitados: ${allRejectedPayments.length}</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fornecedor</th>
+                            <th>Valor</th>
+                            <th>Status</th>
+                            <th>Motivo da rejeição</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rejected-table-body"></tbody>
+                </table>
+            `;
 
+            const rejectedTableBody = document.getElementById("rejected-table-body");
+
+            allRejectedPayments.forEach(rejected => {
+                const row = document.createElement("tr");
+
+                let supplier;
+                let amount;
+                let status;
+                let errors;
+
+                if (rejected.stage === "structural") {
+                    supplier = "Não informado";
+                    amount = "Não informado";
+                    status = "Não informado";
+                    errors = rejected.errors.join(", ");
+                } else {
+                    supplier = rejected.payment.supplier || "Não informado";
+                    amount = rejected.payment.amount ?? "Não informado";
+                    status = translateStatus(rejected.payment.status);
+                    errors = rejected.errors.join(", ");
+                }
+
+                const values = [
+                    supplier,
+                    amount,
+                    status,
+                    errors
+                ];
+
+                values.forEach(value => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+                    row.appendChild(cell);
+                });
+
+                rejectedTableBody.appendChild(row);
+            });
         }
 
 
     } catch (error) {
-        summary.innerHTML = "Não foi possível processar os dados"
-        approvedResults.innerHTML = ""
-        rejectedResults.innerHTML = ""
+        console.error("Erro ao processar JSON:", error);
+
+        summary.textContent = "Não foi possível processar os dados. Verifique se o JSON enviado está no formato correto.";
+
+        approvedResults.innerHTML = "";
+        rejectedResults.innerHTML = "";
     }
+});
+let approvedPayments = []
+
+exportButton.addEventListener("click", () => {
+    const jsonContent = JSON.stringify(approvedPayments, null, 2);
+
+    const file = new Blob([jsonContent], {
+        type: "application/json"
+    });
+
+    const url = URL.createObjectURL(file);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "databridge-approved-payments.json";
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
 function normalizeCompanyBWD(payment) {
@@ -147,8 +230,6 @@ function normalizeCompanyGBN(payment) {
     else {
         status = "unknown"
     }
-
-    
 
     return {
         supplier: payment.company_name,
@@ -174,7 +255,7 @@ function normalizeCompanyAWN(payment) {
     let amount = NaN
 
     if (typeof transaction === "object" && transaction !== null) {
-        
+
         const number = (Number(transaction.total))
 
         if (Number.isFinite(number)) {
@@ -268,59 +349,186 @@ const messages = {
     unknownClient: "Cliente não localizado no sistema."
 }
 
-
-
 /*
 [
   {
-    "company_name": "Empresa GBN A",
-    "payment_value": 6500,
-    "payment_status": "pending"
-  },
-  42,
-  {
-    "company_name": "",
-    "payment_value": 8500,
+    "company_name": "Agropecuária Horizonte",
+    "payment_value": 588.17,
     "payment_status": "paid"
   },
   {
-    "company_name": "Empresa GBN C",
-    "payment_value": -1200,
+    "company_name": "Transportes Minas",
+    "payment_value": 725.59,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Comercial São Lucas",
+    "payment_value": 863.01,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Fazenda Boa Vista",
+    "payment_value": 1000.43,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Distribuidora Central",
+    "payment_value": 1137.85,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Oficina Brasil",
+    "payment_value": 1275.27,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Cooperativa Vale Verde",
+    "payment_value": 1412.69,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Logística Triângulo",
+    "payment_value": 1550.11,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Mercado Imperial",
+    "payment_value": 1687.53,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Fertilizantes União",
+    "payment_value": 1824.95,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Máquinas do Cerrado",
+    "payment_value": 1962.37,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Armazém Nacional",
+    "payment_value": 2099.79,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Construtora Planalto",
+    "payment_value": 2237.21,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Agroindustrial Santa Fé",
+    "payment_value": 2374.63,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Autopeças Ribeiro",
+    "payment_value": 2512.05,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Serviços Gerais Alfa",
+    "payment_value": 2649.47,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Comercial Primavera",
+    "payment_value": 2786.89,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Transportadora Rota Sul",
+    "payment_value": 2924.31,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Fazenda Santa Maria",
+    "payment_value": 3061.73,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Distribuidora do Campo",
+    "payment_value": 3199.15,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Metalúrgica Andrade",
+    "payment_value": 3336.57,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Cooperativa Esperança",
+    "payment_value": 3473.99,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Atacado Minas Gerais",
+    "payment_value": 3611.41,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Tecnologia Rural",
+    "payment_value": 3748.83,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Cerealista Boa Safra",
+    "payment_value": 3886.25,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Madeireira Central",
+    "payment_value": 4023.67,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Oficina do Produtor",
+    "payment_value": 4161.09,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Comercial Três Irmãos",
+    "payment_value": 4298.51,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Logística Horizonte",
+    "payment_value": 4435.93,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Agropecuária Nacional",
+    "payment_value": 4573.35,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Fornecedor com valor inválido",
+    "payment_value": "valor desconhecido",
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Fornecedor com status inválido",
+    "payment_value": 1250.0,
     "payment_status": "cancelled"
   },
   {
-    "company_name": "Empresa GBN D",
-    "payment_value": 3200.5,
+    "company_name": "",
+    "payment_value": 980.5,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Fornecedor com valor zero",
+    "payment_value": 0,
     "payment_status": "paid"
+  },
+  {
+    "company_name": "Fornecedor com valor negativo",
+    "payment_value": -75.0,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Fornecedor com status ausente",
+    "payment_value": 610.0
   }
 ]
-
-
 */
-const paymentBWD = {
-    fornecedor: "Empresa Alfa",
-    valor: "1500.50",
-    situacao: "pendente"
-}
-const paymentGBN = {
-    company_name: "Empresa Beta",
-    payment_value: 2300,
-    payment_status: "PAID"
-}
-const paymentSLJ = {
-    vendor: "Empresa Gama",
-    amount_paid: "800",
-    status_code: 1
-}
-const paymentAWN = {
-    vendor_name: "Empresa Delta",
-    transaction: {
-        total: "3200",
-        state: "settled"
-    }
-}
-
-console.log(normalizeCompanyBWD(paymentBWD));
-console.log(normalizeCompanyGBN(paymentGBN));
-console.log(normalizeCompanySLJ(paymentSLJ));
-console.log(normalizeCompanyAWN(paymentAWN));

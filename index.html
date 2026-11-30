@@ -8,6 +8,14 @@
 
     <title>DataBridge</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css">
+
     <link rel="stylesheet" href="css/style.css">
 
 </head>
@@ -16,7 +24,7 @@
 
     <h1 class="title">DataBridge</h1>
 
-    <div class="container">
+    <div class="container" id="main-container">
         <div class="container-left">
             <form id="payment-form" class="form">
                 <label for="client">Cliente</label>
@@ -35,7 +43,7 @@
             </form>
         </div>
 
-        <div class="container-rigth">
+        <div class="container-right" id="results-panel" hidden>
             <section id="results">
                 <h2>Resultado do processamento</h2>
 
@@ -44,6 +52,10 @@
                 </div>
 
                 <div id="approved-results"></div>
+
+                <button type="button" id="export-button" disabled>
+                    Exportar pagamentos aprovados
+                </button>
 
                 <div id="rejected-results"></div>
             </section>

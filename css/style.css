@@ -1,36 +1,434 @@
+
+:root {
+    --page-bg: #F4F3EF;
+    --surface: #FFFFFF;
+
+    --text-main: #29332F;
+    --text-muted: #66716B;
+
+    --accent: #5141A8;
+    --accent-hover: #403283;
+    --accent-light: #EEEAF8;
+
+    --border: #E0DDE9;
+    --table-header: #F3F1F8;
+    --row-hover: #F8F6FC;
+}
+
 * {
     padding: 0;
     margin: 0;
     box-sizing: border-box;
 }
 
+body {
+    height: 100vh;
+    min-height: 0;
+    overflow: hidden;
+    font-family: "IBM Plex Sans", Arial, sans-serif;
+    background-color: var(--page-bg);
+    color: var(--text-main);
+}
+
 .title {
-    position: absolute;
-    top: 0;
-    padding: 1.25rem;
+    padding: 1.5rem 2rem;
+    font-weight: 600;
+    letter-spacing: -1px;
 }
 
 .container {
     display: flex;
     justify-content: center;
+    align-items: center;
+    gap: 2rem;
 
-    
-    
+    width: 100%;
+    max-width: 1200px;
+    height: calc(100vh - 6rem);
+    margin: 0 auto;
+    padding: 1.5rem;
+}
 
-    & .container-left {
-        max-width: 400px;
-        width: 100%;
+.container-left {
+    flex: 0 1 650px;
+}
 
-        & .form {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
+.container-right {
+    flex: 1;
+}
 
-        }
+.container-left,
+.container-right {
+    min-width: 0;
+    max-height: 100%;
+    padding: 1.5rem;
+
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(41, 51, 47, 0.04);
+
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.container-left::-webkit-scrollbar,
+.container-right::-webkit-scrollbar {
+    display: none;
+}
+
+.container-right[hidden] {
+    display: none;
+}
+
+.container.has-results .container-left,
+.container.has-results .container-right {
+    flex: 1;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.form label {
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.form select,
+.form textarea {
+    width: 100%;
+    padding: 0.75rem;
+
+    font: inherit;
+    background-color: var(--surface);
+
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+
+.form textarea {
+    min-height: 180px;
+    resize: vertical;
+
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.9rem;
+    line-height: 1.6;
+
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.form textarea::-webkit-scrollbar {
+    display: none;
+}
+
+.form textarea:focus,
+.form select:focus {
+    outline: 2px solid var(--accent-light);
+    border-color: var(--accent);
+}
+
+.form button,
+#export-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0.75rem 1rem;
+
+    border: none;
+    border-radius: 6px;
+
+    background-color: var(--accent);
+    color: #FFFFFF;
+
+    font-weight: 600;
+    cursor: pointer;
+
+    transition: background-color 0.2s ease;
+}
+
+.form button:hover,
+#export-button:not(:disabled):hover {
+    background-color: var(--accent-hover);
+}
+
+#export-button {
+    margin-top: 1rem;
+}
+
+#export-button:disabled {
+    background-color: #A7AEA9;
+    cursor: not-allowed;
+}
+
+#results h2 {
+    margin-bottom: 1rem;
+}
+
+#summary {
+    margin-top: 1rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+#approved-results,
+#rejected-results {
+    margin-top: 1.5rem;
+    overflow-x: auto;
+}
+
+#approved-results table,
+#rejected-results table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+}
+
+#approved-results table {
+    min-width: 480px;
+}
+
+#rejected-results table {
+    min-width: 650px;
+}
+
+#approved-results th,
+#rejected-results th {
+    background-color: var(--table-header);
+    color: var(--text-main);
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+}
+
+#approved-results th,
+#approved-results td,
+#rejected-results th,
+#rejected-results td {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--border);
+}
+
+#approved-results td,
+#rejected-results td {
+    color: var(--text-muted);
+}
+
+#approved-results tbody tr:hover,
+#rejected-results tbody tr:hover {
+    background-color: var(--row-hover);
+}
+
+@media (max-width: 760px) {
+    body {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
     }
 
-    & .container-right {
-        max-width: 400px;
+    .container {
+        height: auto;
+        min-height: calc(100vh - 6rem);
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .container-left,
+    .container-right {
         width: 100%;
+        max-height: none;
+    }
+
+    .container.has-results .container-left,
+    .container.has-results .container-right {
+        flex: none;
     }
 }
+/*
+[
+  {
+    "company_name": "Agropecuária Horizonte",
+    "payment_value": 588.17,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Transportes Minas",
+    "payment_value": 725.59,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Comercial São Lucas",
+    "payment_value": 863.01,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Fazenda Boa Vista",
+    "payment_value": 1000.43,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Distribuidora Central",
+    "payment_value": 1137.85,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Oficina Brasil",
+    "payment_value": 1275.27,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Cooperativa Vale Verde",
+    "payment_value": 1412.69,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Logística Triângulo",
+    "payment_value": 1550.11,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Mercado Imperial",
+    "payment_value": 1687.53,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Fertilizantes União",
+    "payment_value": 1824.95,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Máquinas do Cerrado",
+    "payment_value": 1962.37,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Armazém Nacional",
+    "payment_value": 2099.79,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Construtora Planalto",
+    "payment_value": 2237.21,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Agroindustrial Santa Fé",
+    "payment_value": 2374.63,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Autopeças Ribeiro",
+    "payment_value": 2512.05,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Serviços Gerais Alfa",
+    "payment_value": 2649.47,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Comercial Primavera",
+    "payment_value": 2786.89,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Transportadora Rota Sul",
+    "payment_value": 2924.31,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Fazenda Santa Maria",
+    "payment_value": 3061.73,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Distribuidora do Campo",
+    "payment_value": 3199.15,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Metalúrgica Andrade",
+    "payment_value": 3336.57,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Cooperativa Esperança",
+    "payment_value": 3473.99,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Atacado Minas Gerais",
+    "payment_value": 3611.41,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Tecnologia Rural",
+    "payment_value": 3748.83,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Cerealista Boa Safra",
+    "payment_value": 3886.25,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Madeireira Central",
+    "payment_value": 4023.67,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Oficina do Produtor",
+    "payment_value": 4161.09,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Comercial Três Irmãos",
+    "payment_value": 4298.51,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Logística Horizonte",
+    "payment_value": 4435.93,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Agropecuária Nacional",
+    "payment_value": 4573.35,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Fornecedor com valor inválido",
+    "payment_value": "valor desconhecido",
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Fornecedor com status inválido",
+    "payment_value": 1250.0,
+    "payment_status": "cancelled"
+  },
+  {
+    "company_name": "",
+    "payment_value": 980.5,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Fornecedor com valor zero",
+    "payment_value": 0,
+    "payment_status": "paid"
+  },
+  {
+    "company_name": "Fornecedor com valor negativo",
+    "payment_value": -75.0,
+    "payment_status": "pending"
+  },
+  {
+    "company_name": "Fornecedor com status ausente",
+    "payment_value": 610.0
+  }
+]
+*/
