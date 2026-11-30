@@ -53,7 +53,10 @@ DataBridge/
 │   └── style.css
 │
 └── js/
-    └── script.js
+|   └── script.js
+│
+└── studies/
+    └── ...
 ```
 
 ## Como executar
